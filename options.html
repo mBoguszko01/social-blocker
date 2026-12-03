@@ -31,10 +31,26 @@
     .fixed { color: #cbd5e1; font-size: 13px; }
     #site-message.error { color: #fca5a5; }
   </style>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
 </head>
-<body>
+<body class="options-page">
   <main>
     <h1>Ustawienia</h1>
+    <section>
+      <h2>Kolorystyka</h2>
+      <fieldset class="theme-picker">
+        <legend>Paleta kolorów</legend>
+        <div class="theme-options">
+          <label class="theme-choice"><input type="radio" name="color-theme" value="sky" checked /><span class="theme-swatch sky" aria-hidden="true"></span><span>Błękitna</span></label>
+          <label class="theme-choice"><input type="radio" name="color-theme" value="mint" /><span class="theme-swatch mint" aria-hidden="true"></span><span>Miętowa</span></label>
+          <label class="theme-choice"><input type="radio" name="color-theme" value="lavender" /><span class="theme-swatch lavender" aria-hidden="true"></span><span>Lawendowa</span></label>
+          <label class="theme-choice"><input type="radio" name="color-theme" value="peach" /><span class="theme-swatch peach" aria-hidden="true"></span><span>Brzoskwiniowa</span></label>
+          <label class="theme-choice"><input type="radio" name="color-theme" value="slate" /><span class="theme-swatch slate" aria-hidden="true"></span><span>Neutralna</span></label>
+        </div>
+      </fieldset>
+      <p id="theme-message" role="status" aria-live="polite">Zmiana jest zapisywana automatycznie.</p>
+    </section>
     <h2>Hasło blokady</h2>
     <p>Włącz hasło, aby było wymagane przy wyłączaniu blokady. Hasło możesz zmienić w dowolnej chwili.</p>
     <label class="toggle" for="password-enabled">

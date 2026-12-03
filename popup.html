@@ -52,23 +52,18 @@
       .error { color: #fca5a5; font-size: 13px; }
       .settings { margin-top: 16px; margin-bottom: 0; background: #374151; color: white; }
 
-      .section-title {
-        font-size: 13px;
-        margin-bottom: 8px;
-        color: #cbd5e1;
-      }
-
-      ul {
-        margin: 0;
-        padding-left: 18px;
-        font-size: 13px;
-        line-height: 1.5;
-        color: #e5e7eb;
-      }
+      .summary { margin: 0; padding: 14px; border-radius: 10px; background: var(--surface); }
+      .summary h2 { margin: 0 0 10px; font-size: 14px; }
+      .summary dl { margin: 0; }
+      .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 13px; }
+      .summary-row dt { color: var(--muted); }
+      .summary-row dd { margin: 0; font-weight: bold; text-align: right; }
 
     </style>
+    <link rel="stylesheet" href="theme.css" />
+    <script src="theme.js" defer></script>
   </head>
-  <body>
+  <body class="popup-page">
     <h1>Social Blocker</h1>
 
     <div class="status">
@@ -83,15 +78,17 @@
       <button type="submit" class="disabled">Potwierdź</button>
     </form>
 
-    <div class="section-title">Aktualnie blokowane:</div>
-    <ul id="blocked-sites"></ul>
-
-    <div class="section-title" style="margin-top: 16px;">Dzisiejsze próby wejścia:</div>
-    <ul id="attempt-counts"></ul>
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Dzisiaj</h2>
+      <dl>
+        <div class="summary-row"><dt>Blokady</dt><dd id="blocked-total">0</dd></div>
+        <div class="summary-row"><dt>Niezablokowane wejścia</dt><dd id="visits-total">0</dd></div>
+        <div class="summary-row"><dt>Czas na stronach</dt><dd id="time-total">0 s</dd></div>
+      </dl>
+    </section>
 
     <button id="dashboard-button" class="settings" type="button">Dashboard</button>
     <script src="password.js"></script>
-    <script src="sites.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

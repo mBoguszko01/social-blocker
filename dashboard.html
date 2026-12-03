@@ -6,8 +6,25 @@
   <title>Dashboard — Social Blocker</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 32px 20px; background: #111827; color: #f9fafb; font-family: Arial, sans-serif; }
-    main { max-width: 1000px; margin: auto; }
+    body { margin: 0; background: #111827; color: #f9fafb; font-family: Arial, sans-serif; }
+    main { max-width: 1040px; margin: auto; padding: 32px 20px; }
+    .status-bar { width: 100%; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #e9f8ee; color: #185632; font-weight: bold; }
+    .status-bar.off { background: #fff0ef; color: #873a38; }
+    .status-switch { position: relative; display: inline-flex; cursor: pointer; }
+    .status-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .status-slider { width: 44px; height: 24px; border-radius: 24px; background: #b98f8d; transition: background .2s; }
+    .status-slider::after { content: ""; display: block; width: 18px; height: 18px; margin: 3px; border-radius: 50%; background: white; transition: transform .2s; }
+    .status-switch input:checked + .status-slider { background: #39805a; }
+    .status-switch input:checked + .status-slider::after { transform: translateX(20px); }
+    .status-switch input:focus-visible + .status-slider { outline: 2px solid currentColor; outline-offset: 3px; }
+    .status-switch input:disabled + .status-slider { opacity: .6; }
+    dialog { border: 0; border-radius: 14px; padding: 24px; max-width: 90vw; background: var(--surface); color: var(--text); box-shadow: 0 12px 40px #0003; }
+    dialog::backdrop { background: #0007; }
+    dialog input { display: block; width: 100%; padding: 10px; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+    dialog .actions { display: flex; gap: 8px; }
+    .dashboard-page dialog .cancel { background: var(--soft); color: var(--text); }
+    .dashboard-page #unlock-error { color: var(--error); }
+    @media (prefers-reduced-motion: reduce) { .status-slider, .status-slider::after { transition: none; } }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
     h1 { margin: 0; } h2 { font-size: 19px; margin: 0 0 16px; }
     p { color: #cbd5e1; line-height: 1.5; }
@@ -26,22 +43,39 @@
     .chart-controls h2 { margin: 0; }
     .muted { color: #cbd5e1; }
   </style>
+  <link rel="stylesheet" href="theme.css" />
+  <script src="theme.js" defer></script>
 </head>
-<body>
+<body class="dashboard-page">
+  <div id="status-bar" class="status-bar" aria-live="polite">
+    <span id="status">Ładowanie statusu…</span>
+    <label class="status-switch"><input id="blocking-toggle" type="checkbox" role="switch" aria-label="Włącz blokadę stron" disabled /><span class="status-slider" aria-hidden="true"></span></label>
+  </div>
+  <dialog id="unlock-dialog" aria-labelledby="unlock-title">
+    <form id="unlock-form">
+      <h2 id="unlock-title">Wyłącz blokadę</h2>
+      <label for="unlock-password">Podaj hasło</label>
+      <input id="unlock-password" type="password" autocomplete="current-password" required />
+      <p id="unlock-error" role="alert"></p>
+      <div class="actions"><button type="submit">Potwierdź</button><button type="button" class="cancel" id="unlock-cancel">Anuluj</button></div>
+    </form>
+  </dialog>
   <main>
     <header><h1>Dashboard</h1><button id="settings" type="button">Ustawienia</button></header>
     <div class="grid">
       <section class="card"><h2>Dzisiaj</h2><div class="total" id="today-total">0</div><p>zablokowanych prób wejścia</p><ul id="today-sites"></ul></section>
-      <section class="card"><h2>Status blokady</h2><p id="status"></p><p>Aktywne strony:</p><ul id="active-sites"></ul></section>
+      <section class="card"><h2>Dzisiejsze wejścia</h2><div class="total" id="visits-total">0</div><p>wejść na śledzone strony bez blokady</p><ul id="visits-sites"></ul></section>
+      <section class="card"><h2>Dzisiejszy czas</h2><div class="total" id="time-total">0 s</div><p>aktywnego korzystania ze śledzonych stron</p><ul id="time-sites"></ul></section>
+      <section class="card"><h2>Rolki i filmy dzisiaj</h2><div class="total" id="shorts-total">0</div><p>Materiałów odtwarzanych przez co najmniej 3 sekundy w widocznej karcie. Na X liczone są filmy w postach.</p><ul id="shorts-sites"></ul></section>
       <section class="card wide">
-        <div class="chart-controls"><h2>Historia prób</h2><label>Okres: <select id="period"><option value="7">Ostatnie 7 dni</option><option value="30">Ostatnie 30 dni</option></select></label></div>
-        <div id="chart" class="chart" aria-label="Liczba zablokowanych prób według dnia"></div>
-        <p class="muted">Dane obejmują tylko próby zarejestrowane przez rozszerzenie przy włączonej blokadzie.</p>
+        <div class="chart-controls"><h2>Historia</h2><label>Metryka: <select id="metric"><option value="dailyAttempts">Blokady</option><option value="dailyVisits">Wejścia</option><option value="dailyTimeMs" selected>Czas</option><option value="dailyShorts">Rolki i filmy</option></select></label><label>Okres: <select id="period"><option value="7">Ostatnie 7 dni</option><option value="30">Ostatnie 30 dni</option></select></label></div>
+        <div id="chart" class="chart" aria-label="Historia według dnia"></div>
+        <p class="muted">Czas obejmuje aktywną kartę w aktywnym oknie, gdy użytkownik nie jest bezczynny. Zapisywany jest co około 30 sekund.</p>
       </section>
-      <section class="card wide"><h2>Najczęściej otwierane strony w wybranym okresie</h2><ol id="ranking"></ol><p id="ranking-empty" hidden>Brak zarejestrowanych prób w tym okresie.</p></section>
     </div>
   </main>
   <script src="sites.js"></script>
+  <script src="password.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

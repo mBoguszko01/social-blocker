@@ -1,14 +1,24 @@
 {
   "manifest_version": 3,
   "name": "Page Blocker",
-  "version": "0.3",
+  "version": "0.73",
   "description": "Simple page blocker",
-  "permissions": ["tabs", "storage"],
+  "permissions": ["tabs", "storage", "idle", "alarms"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
   },
   "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*", "https://youtube.com/*"],
+      "js": ["reel-reminder.js", "youtube-shorts.js"]
+    },
+    {
+      "matches": ["https://facebook.com/*", "https://*.facebook.com/*", "https://instagram.com/*", "https://*.instagram.com/*", "https://x.com/*", "https://*.x.com/*"],
+      "js": ["reel-reminder.js", "social-reels.js"]
+    }
+  ],
   "action": {
     "default_popup": "popup.html",
     "default_title": "Page Blocker"

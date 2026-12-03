@@ -3,6 +3,8 @@ const STORAGE_KEY = "blockingEnabled";
 const statusText = document.getElementById("status-text");
 const toggleButton = document.getElementById("toggle-button");
 const COUNTS_KEY = "dailyAttempts";
+const VISITS_KEY = "dailyVisits";
+const TIME_KEY = "dailyTimeMs";
 const unlockForm = document.getElementById("unlock-form");
 const unlockPassword = document.getElementById("unlock-password");
 const unlockError = document.getElementById("unlock-error");
@@ -13,23 +15,15 @@ function localDateKey(date = new Date()) {
 
 async function renderCounts() {
   const selectedDate = localDateKey();
-  const [result, sites, activeSites] = await Promise.all([chrome.storage.local.get(COUNTS_KEY), getBlockedSites(), getActiveSites()]);
+  const result = await chrome.storage.local.get([COUNTS_KEY, VISITS_KEY, TIME_KEY]);
   if (localDateKey() !== selectedDate) return renderCounts();
-  const counts = (result[COUNTS_KEY] || {})[selectedDate] || {};
-  const siteList = document.getElementById("blocked-sites");
-  const countList = document.getElementById("attempt-counts");
-  siteList.replaceChildren();
-  countList.replaceChildren();
-  for (const site of sites) {
-    if (activeSites.includes(site)) {
-      const item = document.createElement("li");
-      item.textContent = site;
-      siteList.append(item);
-    }
-    const count = document.createElement("li");
-    count.textContent = `${site}: ${counts[site] || 0}`;
-    countList.append(count);
-  }
+  const total = key => Object.values((result[key] || {})[selectedDate] || {}).reduce((sum, value) => sum + value, 0);
+  document.getElementById("blocked-total").textContent = total(COUNTS_KEY);
+  document.getElementById("visits-total").textContent = total(VISITS_KEY);
+  const seconds = Math.floor(total(TIME_KEY) / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds % 3600 / 60);
+  document.getElementById("time-total").textContent = hours ? `${hours} godz. ${minutes} min` : minutes ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
 }
 
 function getBlockingEnabled() {
@@ -63,7 +57,7 @@ function render(enabled) {
 
 async function init() {
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && (changes[COUNTS_KEY] || changes[CUSTOM_SITES_KEY] || changes[DISABLED_SITES_KEY])) renderCounts();
+    if (area === "local" && (changes[COUNTS_KEY] || changes[VISITS_KEY] || changes[TIME_KEY])) renderCounts();
   });
   await renderCounts();
   const enabled = await getBlockingEnabled();
