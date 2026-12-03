@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Zablokowano stronę</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #111827;
+        color: #f9fafb;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card {
+        max-width: 600px;
+        padding: 32px;
+        border-radius: 16px;
+        background: #1f2937;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      h1 {
+        margin-top: 0;
+        font-size: 32px;
+      }
+
+      p {
+        font-size: 18px;
+        line-height: 1.5;
+      }
+
+      .url {
+        margin-top: 16px;
+        color: #93c5fd;
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Ta strona jest zablokowana</h1>
+      <p>To tylko impuls. Zamknij kartę i wróć do tego, co chciałeś robić.</p>
+      <p class="url" id="blocked-url"></p>
+    </div>
+
+    <script src="blocked.js"></script>
+  </body>
+</html>

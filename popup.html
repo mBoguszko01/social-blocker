@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Social Blocker</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        width: 280px;
+        font-family: Arial, sans-serif;
+        background: #111827;
+        color: #f9fafb;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 20px;
+      }
+
+      .status {
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+
+      .status span {
+        font-weight: bold;
+      }
+
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 16px;
+      }
+
+      .enabled {
+        background: #22c55e;
+        color: #062e16;
+      }
+
+      .disabled {
+        background: #ef4444;
+        color: white;
+      }
+
+      input { box-sizing: border-box; width: 100%; padding: 10px; margin-bottom: 8px; }
+      .error { color: #fca5a5; font-size: 13px; }
+      .settings { margin-top: 16px; margin-bottom: 0; background: #374151; color: white; }
+
+      .section-title {
+        font-size: 13px;
+        margin-bottom: 8px;
+        color: #cbd5e1;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #e5e7eb;
+      }
+
+    </style>
+  </head>
+  <body>
+    <h1>Social Blocker</h1>
+
+    <div class="status">
+      Status: <span id="status-text">ładowanie...</span>
+    </div>
+
+    <button id="toggle-button">Przełącz</button>
+    <form id="unlock-form" hidden>
+      <label for="unlock-password">Hasło do wyłączenia blokady:</label>
+      <input id="unlock-password" type="password" autocomplete="current-password" required />
+      <p id="unlock-error" class="error" role="alert"></p>
+      <button type="submit" class="disabled">Potwierdź</button>
+    </form>
+
+    <div class="section-title">Aktualnie blokowane:</div>
+    <ul id="blocked-sites"></ul>
+
+    <div class="section-title" style="margin-top: 16px;">Dzisiejsze próby wejścia:</div>
+    <ul id="attempt-counts"></ul>
+
+    <button id="dashboard-button" class="settings" type="button">Dashboard</button>
+    <script src="password.js"></script>
+    <script src="sites.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

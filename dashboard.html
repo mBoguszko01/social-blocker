@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — Social Blocker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 20px; background: #111827; color: #f9fafb; font-family: Arial, sans-serif; }
+    main { max-width: 1000px; margin: auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    h1 { margin: 0; } h2 { font-size: 19px; margin: 0 0 16px; }
+    p { color: #cbd5e1; line-height: 1.5; }
+    button, select { font: inherit; border: 0; border-radius: 8px; padding: 10px 14px; }
+    button { background: #22c55e; color: #062e16; cursor: pointer; font-weight: bold; }
+    select { background: #374151; color: white; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { min-width: 0; padding: 24px; background: #1f2937; border-radius: 16px; }
+    .wide { grid-column: 1 / -1; }
+    .total { font-size: 40px; font-weight: bold; color: #86efac; }
+    ul { padding-left: 20px; line-height: 1.8; overflow-wrap: anywhere; }
+    .chart { display: flex; align-items: end; gap: 8px; height: 190px; overflow-x: auto; padding-top: 12px; }
+    .bar-column { flex: 1 0 40px; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 5px; font-size: 12px; color: #cbd5e1; }
+    .bar { width: min(100%, 36px); min-height: 2px; background: #22c55e; border-radius: 5px 5px 0 0; }
+    .chart-controls { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .chart-controls h2 { margin: 0; }
+    .muted { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Dashboard</h1><button id="settings" type="button">Ustawienia</button></header>
+    <div class="grid">
+      <section class="card"><h2>Dzisiaj</h2><div class="total" id="today-total">0</div><p>zablokowanych prób wejścia</p><ul id="today-sites"></ul></section>
+      <section class="card"><h2>Status blokady</h2><p id="status"></p><p>Aktywne strony:</p><ul id="active-sites"></ul></section>
+      <section class="card wide">
+        <div class="chart-controls"><h2>Historia prób</h2><label>Okres: <select id="period"><option value="7">Ostatnie 7 dni</option><option value="30">Ostatnie 30 dni</option></select></label></div>
+        <div id="chart" class="chart" aria-label="Liczba zablokowanych prób według dnia"></div>
+        <p class="muted">Dane obejmują tylko próby zarejestrowane przez rozszerzenie przy włączonej blokadzie.</p>
+      </section>
+      <section class="card wide"><h2>Najczęściej otwierane strony w wybranym okresie</h2><ol id="ranking"></ol><p id="ranking-empty" hidden>Brak zarejestrowanych prób w tym okresie.</p></section>
+    </div>
+  </main>
+  <script src="sites.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
